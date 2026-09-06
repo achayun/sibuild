@@ -72,7 +72,7 @@ comma ?= ,
 # or extra run argument must contain a literal comma, define it in a variable
 # first or use a `comma := ,` helper and use it as $(comma).
 define docker_run
-$(DOCKER_CLI) run --rm --pull=never \
+$(DOCKER_CLI) run --rm --pull=missing \
        --mount type=bind,src=/etc/localtime,dst=/etc/localtime,ro \
        --mount type=bind,src=$(PROJ_DIR),dst=$(PROJ_DIR) \
 	$(docker_git_safe_env) \
