@@ -4,6 +4,18 @@ All notable changes to sibuild are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-09-13
+
+Fixed shell syntax error in build_cmd when not using build.db
+
+### Features
+
+- Default PROJ_DIR now anchors at the folder of the top level Makefile instead of the folder being run from.
+
+### Fixes
+
+- build_cmd_post was empty rather then nop i.e. `:`, causing a shell syntax error.
+
 ## [1.1.0] - 2026-09-06
 
 The artifact attic - journal build outputs in a git repository

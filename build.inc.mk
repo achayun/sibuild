@@ -10,9 +10,10 @@ ifndef SIBUILD_DIR
     SIBUILD_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 endif
 
-# PROJ_DIR - Project root is the anchor for the source tree; by default the git top level, even if invoked from a submodule.
+# PROJ_DIR - Project root is the anchor for the source tree; by default the top level repo path of the main Makefile,
+# even if invoked from a submodule or a different path.
 ifndef PROJ_DIR
-    PROJ_DIR := $(shell git rev-parse --show-toplevel 2>/dev/null)
+    PROJ_DIR := $(shell git -C $(abspath $(dir $(firstword $(MAKEFILE_LIST)))) rev-parse --show-toplevel 2>/dev/null)
 endif
 # Normalize given / set path
 override PROJ_DIR := $(abspath $(PROJ_DIR))
@@ -86,7 +87,7 @@ log = @printf '  %-4s %s\n' '$(strip $(1))' '$(call rel,$(2))'
 
 # Command(s) to run after the build command in build_cmd below.
 # Extend with build_cmd_post += <shell commands>
-build_cmd_post ?=
+build_cmd_post ?= :
 
 # Wrapper to run a build command:
 #     $(call build_cmd,$(1)=log tag, $(2)=log message (usually path), $(3)=command)

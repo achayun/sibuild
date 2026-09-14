@@ -1,6 +1,6 @@
 # sibuild
 
-**A consistent, reproducible C/C++ build foundation.*+
+**A consistent, reproducible C/C++ build foundation.**
 
 sibuild is a collection of `*.inc.mk` files to include from your `Makefile`, scaling from a
 one-file host tool to a cross-compiled, multi-phase, multi-target firmware project using
@@ -123,13 +123,13 @@ endif
 include $(SIBUILD_DIR)/build.inc.mk
 ```
 
-For quickstart, concepts, a full reference, and runnable examples - host, library + tests,
-code generation, cross-compiled firmware - see **[sibuild-examples](https://github.com/achayun/sibuild-examples)**.
+For quickstart, concepts, a full reference, and runnable examples see [sibuild-wiki](https://github.com/achayun/sibuild-wiki).
 
 ## Requirements
 
 - GNU Make ≥ 3.81
-- sqlite3 ≥ 3.25 for build.db
+- sqlite3 ≥ 3.25 (optional) for build.db and its usages (e.g. clangd.inc.mk)
+
 See each `*.inc.mk` for its specific requirements.
 
 ## License
