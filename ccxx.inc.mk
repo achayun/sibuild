@@ -39,6 +39,8 @@ CXXFLAGS ?=
 ASMFLAGS ?=
 LDFLAGS  ?=
 
+GLOBAL_VARS := INC_DIRS LIBS SYS_LIBS CPPFLAGS CFLAGS CXXFLAGS LDFLAGS
+
 # Default tools. 'cc'/'c++' resolve to the system compiler (clang on macOS, gcc on Linux).
 # override by cross-toolchain file, or a command-line 'make CC=...
 ifneq ($(filter default undefined,$(origin CC)),)
@@ -116,25 +118,25 @@ collect_objects:: $$(LIBS)
 
 # Implicit object rules. The folder structure under BUILD_DIR mirrors the source
 # tree so identically named files never collide and simplifies pattern matching.
-$(BUILD_DIR)/%.c.o: $(PROJ_DIR)/%.c
+$(BUILD_DIR)/%.c.o: $(PROJ_DIR)/%.c $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/CFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,CC,$<,$(CC) $(CPPFLAGS) $(CFLAGS) $(INC) -c -o $@ $<)
 
-$(BUILD_DIR)/%.cpp.o: $(PROJ_DIR)/%.cpp
+$(BUILD_DIR)/%.cpp.o: $(PROJ_DIR)/%.cpp $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/CXXFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,CXX,$<,$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(INC) -c -o $@ $<)
 
-$(BUILD_DIR)/%.S.o: $(PROJ_DIR)/%.S
+$(BUILD_DIR)/%.S.o: $(PROJ_DIR)/%.S $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/ASMFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,AS,$<,$(CC) $(CPPFLAGS) $(ASMFLAGS) $(INC) -c -o $@ $<)
 
 # Generated sources (e.g. code-generation) reside in BUILD_DIR
 # Compile with the same rules mirroring the rules above with a BUILD_DIR prefix.
 # The duplicity is annoying but allows for clear artifact organization in BUILD_DIR without vpath.
-$(BUILD_DIR)/%.c.o: $(BUILD_DIR)/%.c
+$(BUILD_DIR)/%.c.o: $(BUILD_DIR)/%.c $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/CFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,CC,$<,$(CC) $(CPPFLAGS) $(CFLAGS) $(INC) -c -o $@ $<)
 
-$(BUILD_DIR)/%.cpp.o: $(BUILD_DIR)/%.cpp
+$(BUILD_DIR)/%.cpp.o: $(BUILD_DIR)/%.cpp $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/CXXFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,CXX,$<,$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(INC) -c -o $@ $<)
 
-$(BUILD_DIR)/%.S.o: $(BUILD_DIR)/%.S
+$(BUILD_DIR)/%.S.o: $(BUILD_DIR)/%.S $(BUILD_DIR)/CPPFLAGS.config $(BUILD_DIR)/ASMFLAGS.config $(BUILD_DIR)/INC.config
 	$(call build_cmd,AS,$<,$(CC) $(CPPFLAGS) $(ASMFLAGS) $(INC) -c -o $@ $<)
 
 # Libraries (static archives). Targets adds an empty rule listing the object like:
@@ -148,7 +150,17 @@ $(BUILD_DIR)/%.a:
 # any similar %.o / %.a rules. Every .out depends on LIBS, so a recipe only adds its own objects and
 # any target-specific libraries:
 #   $(BUILD_DIR)/app.out: $(call src_to_obj,$(APP_SRC))
-$(BUILD_DIR)/%.out: $$(LIBS)
-	$(call build_cmd,LD,$@,$(LINK) $(LDFLAGS) $(INC) -o $@ $(filter-out %.a,$^) $(call group_libs,$(filter %.a,$^) $(SYS_LIBS_LDFLAGS)))
+$(BUILD_DIR)/%.out: $$(LIBS) $(BUILD_DIR)/LDFLAGS.config $(BUILD_DIR)/INC.config
+	$(call build_cmd,LD,$@,$(LINK) $(LDFLAGS) $(INC) -o $@ $(filter-out %.a %.config,$^) $(call group_libs,$(filter %.a,$^) $(SYS_LIBS_LDFLAGS)))
+
+define config_var
+    printf '%s' '$($1)' | cmp -s $2 - || printf '%s' '$($1)' > $2;
+endef
+
+$(BUILD_DIR)/%.config:
+	@$(call config_var,$*,$@)
+
+configure::
+	@$(foreach var,$(GLOBAL_VARS),$(call config_var,$(var),$(BUILD_DIR)/$(var).config))
 
 endif # ifeq "$(origin ccxx_inc_mk)" "undefined"
