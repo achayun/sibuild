@@ -21,18 +21,21 @@ $(COMPILE_COMMANDS_JSON): $(BUILD_DB)
 
 post_build:: $(COMPILE_COMMANDS_JSON)
 
-# dot-clangd: generate a scaffold .clangd at the project root:
-#   CompilationDatabase - point clangd at BUILD_DIR (clangd already finds ./ and ./build).
-#   QueryDriver         - resolved $(CC)/$(CXX) paths
+# dot-clangd: scaffold .clangd at the project root:
+#   CompilationDatabase - point clangd at BUILD_DIR (clangd already finds ./ and ./build). Useful for custom BUILD_DIR
+#   QueryDriver         - specify $(CC)/$(CXX) paths, useful for cross-compilation.
 # Run: make dot-clangd
-.PHONY: dot-clangd
-dot-clangd:
-	$(call log,GEN,$(PROJ_DIR)/.clangd)
+DOT_CLANGD ?= $(PROJ_DIR)/.clangd
+$(DOT_CLANGD):
+	$(call log,GEN,$@)
 	@{ \
 	  printf 'CompileFlags:\n'; \
 	  printf '  CompilationDatabase: %s\n' '$(call rel,$(BUILD_DIR))'; \
 	  drivers=$$({ command -v $(CC); command -v $(CXX); } 2>/dev/null | sort -u | paste -sd, -); \
 	  if [ -n "$$drivers" ]; then printf '  QueryDriver: [%s]\n' "$$drivers"; fi; \
-	} > $(PROJ_DIR)/.clangd
+	} > $@
+
+.PHONY: dot-clangd
+dot-clangd: $(DOT_CLANGD)
 
 endif # ifeq "$(origin clangd_inc_mk)" "undefined"
