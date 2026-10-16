@@ -114,12 +114,11 @@ PHASES = configure generate_sources collect_objects targets post_build
 # The top-level makefile, so each phase sub-make re-enters this same build.
 sibuild_makefile := $(firstword $(MAKEFILE_LIST))
 
-# PHASES are double-colon targets, to be extended with more prerequisites and recipes.
-# Each phase carries a silent no-op recipe to silence "Nothing to be done" message.
+# PHASES are extensible (default empty) double-colon targets.
 $(PHASES):: | $(BUILD_DIR)
 	@:
 
-# Each phase runs as a sequential sub-makes, so each phase can never race an earlier one. Each phase can be parallelized with -j.
+# Each phase runs as a sequential sub-makes to prevent race with earlier one. Each phase can be parallelized with -j.
 build::
 	@for phase in $(PHASES); do \
 		$(MAKE) --no-print-directory -f '$(sibuild_makefile)' $$phase || exit $$?; \
