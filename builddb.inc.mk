@@ -22,7 +22,7 @@ export BUILD_HOSTNAME
 cmd_esc = $(subst $$,\$$,$(subst `,\`,$(subst ",\",$(subst ','',$(1)))))
 
 # Build command wrapper extension -- log commands into the journal
-build_cmd_post += $(SQLITE) $(BUILD_DB) "INSERT INTO build_commands (build_ts, kind, directory, file, output, command, pid, host, exit_code) VALUES ('$(START_TIME)', '$(strip $(1))', '$(CURDIR)', '$(abspath $<)', '$(abspath $@)', '$(call cmd_esc,$(3))', $$$$, '$(BUILD_HOSTNAME)', $$build_status);"
+build_cmd_post += $(SQLITE) $(BUILD_DB) "INSERT INTO build_commands (build_ts, kind, directory, file, output, command, pid, host, exit_code) VALUES ('$(START_TIME)', '$(strip $(1))', '$(CURDIR)', '$(abspath $<)', '$(abspath $@)', '$(call cmd_esc,$(3))', $$$$, '$(BUILD_HOSTNAME)', $$build_status);";
 
 # The primary key is build_time - START_TIME from build.inc.mk
 $(BUILD_DB): BUILD_DB_SCHEMA += CREATE TABLE IF NOT EXISTS build_commands (id INTEGER PRIMARY KEY, build_ts INT, kind TEXT, directory TEXT, file TEXT, output TEXT, command TEXT, pid INT, host TEXT, exit_code INT);
