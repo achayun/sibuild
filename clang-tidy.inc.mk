@@ -1,7 +1,7 @@
 # sibuild: clang-tidy linting driven by compile_commands.json.
 #
 # include this Makefile for an optional clang-tidy linting step. Linting is slow,
-# memory intensive, and needs run-clang-tidy installed.
+# memory intensive, and requires clang-tools-extra installed.
 ifeq "$(origin clang_tidy_inc_mk)" "undefined"
 clang_tidy_inc_mk := defined
 
@@ -14,26 +14,21 @@ CLANG_TIDY         ?= clang-tidy
 RUN_CLANG_TIDY     ?= run-clang-tidy
 CLANG_TIDY_CONFIG  ?= $(PROJ_DIR)/.clang-tidy
 # Only lint first-party headers by default; override per project as needed.
-TIDY_HEADER_FILTER ?= ^($(abspath $(PROJ_DIR))/)?(src|include|tests)/
+#Extend with flags e.g. -export-fixes=$(BUILD_DIR)/clang-tidy-report.yaml etc.
+CLANG_TIDY_EXTRA_ARGS ?=
 
-.PHONY: clang-tidy clang-tidy-verify clang-tidy-tools
+.PHONY: clang-tidy clang-tidy-verify
 
-# Early fail with a friendly message if tools aren't installed
-clang-tidy-tools:
-	@command -v $(CLANG_TIDY) >/dev/null 2>&1 || { \
-		echo "sibuild: '$(CLANG_TIDY)' not found — install LLVM clang-tools-extra." >&2; exit 1; }
-	@command -v $(RUN_CLANG_TIDY) >/dev/null 2>&1 || { \
-		echo "sibuild: '$(RUN_CLANG_TIDY)' not found — install LLVM clang-tools-extra." >&2; exit 1; }
-
-clang-tidy-verify: clang-tidy-tools
+clang-tidy-verify: $(CLANG_TIDY_CONFIG)
 	@$(CLANG_TIDY) --config-file="$(CLANG_TIDY_CONFIG)" --verify-config
 
 clang-tidy: clang-tidy-verify $(COMPILE_COMMANDS_JSON)
 	@$(RUN_CLANG_TIDY) \
+		-clang-tidy-binary="$(CLANG_TIDY)" \
 		-quiet \
-		-p "$(BUILD_DIR)" \
+		-p "$(dir $(COMPILE_COMMANDS_JSON))" \
 		-config-file="$(CLANG_TIDY_CONFIG)" \
-		-header-filter='$(TIDY_HEADER_FILTER)'
+		$(CLANG_TIDY_EXTRA_ARGS)
 
 post_build:: clang-tidy
 
