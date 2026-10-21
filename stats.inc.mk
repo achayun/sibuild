@@ -31,7 +31,7 @@ $(PHASES)::
 # Print a per-phase timing report for the most recent build.
 .PHONY: build-report
 build-report: $(BUILD_DB)
-	@$(SQLITE) $(BUILD_DB) "SELECT printf('%-18s %4d s', target, delta_sec) FROM build_time_sec WHERE build_ts = (SELECT MAX(build_ts) FROM build_timestamps);"
+	@$(SQLITE) $(BUILD_DB) -readonly "SELECT printf('%-18s %4d s', target, delta_sec) FROM build_time_sec WHERE build_ts = (SELECT MAX(build_ts) FROM build_timestamps);"
 
 PHASES += build-report
 
