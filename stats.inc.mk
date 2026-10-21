@@ -25,17 +25,7 @@ $(BUILD_DB): BUILD_DB_SCHEMA += CREATE VIEW IF NOT EXISTS build_time_sec AS \
     FROM build_timestamps;
 
 # Stamp lifecycle PHASES.
-build::
-	$(call mark_time)
-configure::
-	$(call mark_time)
-generate_sources::
-	$(call mark_time)
-collect_objects::
-	$(call mark_time)
-targets::
-	$(call mark_time)
-post_build::
+$(PHASES)::
 	$(call mark_time)
 
 # Print a per-phase timing report for the most recent build.
@@ -43,6 +33,6 @@ post_build::
 build-report: $(BUILD_DB)
 	@$(SQLITE) $(BUILD_DB) "SELECT printf('%-18s %4d s', target, delta_sec) FROM build_time_sec WHERE build_ts = (SELECT MAX(build_ts) FROM build_timestamps);"
 
-post_build:: build-report
+PHASES += build-report
 
 endif # ifeq "$(origin stats_inc_mk)" "undefined"
