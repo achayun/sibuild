@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "sibuild: A GNU Make-based build framework"
+type: software
+authors:
+  - family-names: "Chayun"
+    given-names: "Ami"
+keywords:
+  - build-system
+  - gnu-make
+  - embedded-systems
+  - cross-compilation
+  - reproducible-builds
