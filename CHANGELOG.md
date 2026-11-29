@@ -4,6 +4,17 @@ All notable changes to sibuild are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-11-29
+
+Uniformity and fixed from writing tutorials for `sibuild-wiki`
+
+### Fixes
+
+- `build_cmd` command hook chaining fixed (again)
+- Don't use `--recursive` for submodule update, can be done via target specific flags
+- Simplified targets in `clangd.inc.mk` `clang-tidy.inc.mk` and `stats.inc.mk`
+- Documentation styling changes
+
 ## [1.1.1] - 2026-09-13
 
 Fixed shell syntax error in build_cmd when not using build.db
