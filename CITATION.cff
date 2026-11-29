@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: "Chayun"
     given-names: "Ami"
+    orcid: "https://orcid.org/0009-0009-3784-4876"
 keywords:
   - build-system
   - gnu-make
