@@ -67,13 +67,15 @@ docker_git_safe_env = $(if $(strip $(DOCKER_GIT_SAFE_DIRECTORY)),\
 comma ?= ,
 
 # Run a command in a pre-built docker image, aligning with DOCKER_IMAGE_NAME provided for build.
+# Set timezone to the host's via TZ=
 # $(call container_run,<image>,<command>[,<extra-run-args>])
 # # Note: `$(call ...)` arguments are comma-separated. If an image name, command,
 # or extra run argument must contain a literal comma, define it in a variable
 # first or use a `comma := ,` helper and use it as $(comma).
 define docker_run
 $(DOCKER_CLI) run --rm --pull=missing \
-       --mount type=bind,src=/etc/localtime,dst=/etc/localtime,ro \
+       --mount type=bind,src=/etc/localtime,dst=/etc/host-localtime,readonly \
+       -e TZ=/etc/host-localtime \
        --mount type=bind,src=$(PROJ_DIR),dst=$(PROJ_DIR) \
 	$(docker_git_safe_env) \
     $(3) \
