@@ -125,6 +125,9 @@ build::
 		$(MAKE) --no-print-directory -f '$(sibuild_makefile)' $$phase || exit $$?; \
 	done
 
+# Delegating independent sub `make` runs: $(call submake,DIR,ARGS)
+submake = env -u MAKEFLAGS -u MAKEOVERRIDES TZ=UTC $(MAKE) --no-print-directory -C $(1) $(2)
+
 .DEFAULT_GOAL = build
 
 endif # ifeq "$(origin build_inc_mk)" "undefined"
