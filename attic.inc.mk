@@ -49,4 +49,5 @@ attic-store: $(BUILD_DB)
 .PHONY: attic-store
 post_build:: attic-store
 
+configure:: $(BUILD_ATTIC_GIT_DIR)
 endif # ifeq "$(origin attic_inc_mk)" "undefined"
