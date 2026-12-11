@@ -4,6 +4,18 @@ All notable changes to sibuild are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-11-29
+
+### Features
+- Submake - a single macro to trigger independent sub-`make`s for third party builds
+- Git submodule utilities for independent builds
+
+### Fixes
+- Fixed the docker timezone. When mounting /etc/localtime as an override, some guests symlink that
+  `to /usr/share/zoneinfo/Etc/UTC` and the guest timezone becomes `UTC` skewing time.
+- Submodule update now defaults to depth=1 when updating
+- Create attic dir on configure step
+
 ## [1.1.2] - 2026-11-29
 
 Uniformity and fixed from writing tutorials for `sibuild-wiki`
