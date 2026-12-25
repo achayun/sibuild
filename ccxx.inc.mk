@@ -75,9 +75,15 @@ CFLAGS += -include stdint.h -include stddef.h -include stdbool.h
 # Include dirs may be project-relative or absolute (see at_proj).
 INC = $(addprefix -I,$(sort $(call at_proj,$(INC_DIRS))))
 
-# Header dependencies (see http://make.paulandlesley.org/autodep.html)
+# Header dependencies https://www.gnu.org/s/make/manual/html_node/Automatic-Prerequisites.html
+# (also see http://make.paulandlesley.org/autodep.html)
 CPPFLAGS += -MMD -MP
 -include $(shell [ -d $(BUILD_DIR) ] && find $(BUILD_DIR) -type 'f' -name '*.d')
+
+# Header dependencies (.d) path rewrite: Rewrite absolute paths to ${BUILD_DIR} / ${PROJ_DIR} prefix
+sed_esc = $(subst *,\*,$(subst [,\[,$(subst .,\.,$(1))))
+fix_depfile = sed -i.orig $(foreach v,BUILD_DIR PROJ_DIR,-e 's|^$(call sed_esc,$($(v)))/|$${$(v)}/|;s| $(call sed_esc,$($(v)))/| $${$(v)}/|g') $(1)
+build_cmd_post += $(if $(filter %.o,$@),[ ! -f $(@:.o=.d) ] || $(call fix_depfile,$(@:.o=.d)) || build_status=$$?;)
 
 # Group sorted libraries together to remove duplicates.
 # For GNU ld: whole-archive + a link group resolves circular dependencies
