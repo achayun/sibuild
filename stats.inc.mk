@@ -18,8 +18,8 @@ endef
 
 # Build timing schema build_time_sec measures each phase's duration as the delta to the previous phase.
 # PARTITION by the build_ts and measure LAG() from previous row (requires sqlite >= 3.25).
-$(BUILD_DB): BUILD_DB_SCHEMA += CREATE TABLE IF NOT EXISTS build_timestamps (id INTEGER PRIMARY KEY, build_ts INT, target TEXT, target_ts INT);
-$(BUILD_DB): BUILD_DB_SCHEMA += CREATE VIEW IF NOT EXISTS build_time_sec AS \
+BUILD_DB_SCHEMA += CREATE TABLE IF NOT EXISTS build_timestamps (id INTEGER PRIMARY KEY, build_ts INT, target TEXT, target_ts INT);
+BUILD_DB_SCHEMA += CREATE VIEW IF NOT EXISTS build_time_sec AS \
     SELECT build_ts, target, \
         target_ts - COALESCE(LAG(target_ts) OVER (PARTITION BY build_ts ORDER BY id), build_ts) AS delta_sec \
     FROM build_timestamps;

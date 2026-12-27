@@ -13,7 +13,7 @@ include $(SIBUILD_DIR)/builddb.inc.mk
 COMPILE_COMMANDS_JSON := $(BUILD_DIR)/compile_commands.json
 
 # `compile_commands` view: the latest command per TU (translation unit), i.e. only .o outputs.
-$(BUILD_DB): BUILD_DB_SCHEMA += CREATE VIEW IF NOT EXISTS compile_commands AS SELECT * FROM build_commands WHERE id IN (SELECT MAX(id) FROM build_commands WHERE output LIKE '%.o' GROUP BY file);
+BUILD_DB_SCHEMA += CREATE VIEW IF NOT EXISTS compile_commands AS SELECT * FROM build_commands WHERE id IN (SELECT MAX(id) FROM build_commands WHERE output LIKE '%.o' GROUP BY file);
 
 $(COMPILE_COMMANDS_JSON): $(BUILD_DB)
 	$(call log,JSON,$@)

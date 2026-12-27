@@ -1,4 +1,4 @@
-# sibuild: C/C++ tool definitions, default flags and implicit build rules. Platform agnostic.
+# sibuild: C/C++ tool definitions, default flags and implicit build rules.
 ifeq "$(origin ccxx_inc_mk)" "undefined"
 ccxx_inc_mk := defined
 
