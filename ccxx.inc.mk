@@ -9,6 +9,7 @@ include $(SIBUILD_DIR)/build.inc.mk
 
 # Global variable lists a project appends to:
 # * INC_DIRS - Include directories, converted to -I<entry>
+# * DEFINES  - Preprocessor defines list, either as: [VAR=VAL / -DVAR=VAL / -UVAR]
 # * LIBS     - Libraries (.a files) linked into every final target
 # * SYS_LIBS - External library names (e.g. 'm'), converted to -lm
 # * CPPFLAGS - C pre-processor flags. Passed to both C and C++ targets
@@ -21,10 +22,10 @@ include $(SIBUILD_DIR)/build.inc.mk
 # A global `CFLAGS += ...` applies the flag to EVERY object in the build.
 # This behavior should be reserved for project-wide default policy (e.g. -std, -O2).
 # A flag that should effect a single target can be a target-specific value:
-#   $(BUILD_DIR)/app.out: CPPFLAGS += -DCONFIG_DIR='"..."'
+#   $(BUILD_DIR)/app.out: DEFINES += CONFIG_DIR='"..."'
 # Make applies the value to the target and its dependencies.
 # A `%`-pattern affects a whole family:
-#   $(BUILD_DIR)/test_%.out: CPPFLAGS += -O0 -DDEBUG
+#   $(BUILD_DIR)/test_%.out: CPPFLAGS += -O0 -g
 # An explicit target variable takes precedence over implicit targets. See:
 #     https://www.gnu.org/software/make/manual/html_node/Pattern_002dspecific.html
 #
@@ -32,6 +33,7 @@ include $(SIBUILD_DIR)/build.inc.mk
 # that declare different per-target flags is compiled once, with flags of whichever target is reached first.
 LIBS     ?=
 INC_DIRS ?=
+DEFINES  ?=
 SYS_LIBS ?=
 CPPFLAGS ?=
 CFLAGS   ?=
@@ -74,6 +76,10 @@ CFLAGS += -include stdint.h -include stddef.h -include stdbool.h
 
 # Include dirs may be project-relative or absolute (see at_proj).
 INC = $(addprefix -I,$(sort $(call at_proj,$(INC_DIRS))))
+
+# Defines. Normalize to -DVAR=VAL; Keep CPPDEFS in case it is needed for other utilities
+CPPDEFS = $(addprefix -D,$(patsubst -D%,%,$(DEFINES)))
+CPPFLAGS += $(CPPDEFS)
 
 # Header dependencies https://www.gnu.org/s/make/manual/html_node/Automatic-Prerequisites.html
 # (also see http://make.paulandlesley.org/autodep.html)
