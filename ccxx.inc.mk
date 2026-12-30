@@ -77,8 +77,8 @@ CFLAGS += -include stdint.h -include stddef.h -include stdbool.h
 # Include dirs may be project-relative or absolute (see at_proj).
 INC = $(addprefix -I,$(sort $(call at_proj,$(INC_DIRS))))
 
-# Defines. Normalize to -DVAR=VAL; Keep CPPDEFS in case it is needed for other utilities
-CPPDEFS = $(addprefix -D,$(patsubst -D%,%,$(DEFINES)))
+# Normalize DEFINES. Keep CPPDEFS to pass to other utilities separately from CPPFLAGS
+CPPDEFS = $(foreach d,$(DEFINES),$(if $(filter -D% -U%,$(d)),$(d),-D$(d)))
 CPPFLAGS += $(CPPDEFS)
 
 # Header dependencies https://www.gnu.org/s/make/manual/html_node/Automatic-Prerequisites.html
